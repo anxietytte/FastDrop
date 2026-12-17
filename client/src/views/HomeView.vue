@@ -1,7 +1,10 @@
 <script setup>
+import { computed } from 'vue'
 import { useCartStore } from '../stores/cart'
+import { useSearchStore } from '../stores/search'
 
 const cartStore = useCartStore()
+const searchStore = useSearchStore()
 
 const products = [
   {
@@ -48,6 +51,16 @@ const products = [
   }
 ]
 
+const filteredProducts = computed(() => {
+  const query = searchStore.query.toLowerCase().trim()
+  if (!query) return products
+  
+  return products.filter(product => 
+    product.name.toLowerCase().includes(query) ||
+    product.description.toLowerCase().includes(query)
+  )
+})
+
 const handleAddToCart = (product) => {
   cartStore.addToCart(product)
   alert(`${product.name} добавлен в корзину!`)
@@ -59,8 +72,12 @@ const handleAddToCart = (product) => {
     <div class="container">
       <h2 class="page-title">Популярные блюда</h2>
 
-      <div class="catalog-grid">
-        <div class="product-card" v-for="product in products" :key="product.id">
+      <div v-if="filteredProducts.length === 0" class="empty-results">
+        <p>По запросу "{{ searchStore.query }}" ничего не найдено</p>
+      </div>
+
+      <div v-else class="catalog-grid">
+        <div class="product-card" v-for="product in filteredProducts" :key="product.id">
           <img :src="product.image" :alt="product.name" class="product-img" />
           <div class="product-info">
             <h3>{{ product.name }}</h3>
@@ -86,6 +103,15 @@ const handleAddToCart = (product) => {
 .page-title {
   margin-bottom: 30px;
   font-size: 28px;
+}
+
+.empty-results {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--white);
+  border-radius: 16px;
+  color: var(--text-muted);
+  font-size: 18px;
 }
 
 .catalog-grid {

@@ -3,10 +3,12 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
+import { useSearchStore } from '../stores/search'  // ← добавили
 
 const router = useRouter()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
+const searchStore = useSearchStore()  // ← добавили
 
 onMounted(() => {
   authStore.checkAuth()
@@ -27,12 +29,14 @@ const handleLogout = () => {
       </router-link>
 
       <div class="header__search">
+        <!-- v-model привязывает поле к хранилищу поиска -->
         <input
           type="text"
           id="search"
           name="search"
           placeholder="Найти блюдо..."
           class="search-input"
+          v-model="searchStore.query"
         />
       </div>
 

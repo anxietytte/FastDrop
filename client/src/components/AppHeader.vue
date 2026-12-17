@@ -1,9 +1,27 @@
+<script setup>
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+onMounted(() => {
+  authStore.checkAuth()
+})
+
+const handleLogout = () => {
+  authStore.logout()
+  router.push('/')
+}
+</script>
+
 <template>
   <header class="header">
     <div class="container header__inner">
-      <a href="/" class="header__logo">
+      <router-link to="/" class="header__logo">
         FastDrop
-      </a>
+      </router-link>
 
       <div class="header__search">
         <input type="text" placeholder="Найти блюдо..." class="search-input" />
@@ -11,7 +29,21 @@
 
       <div class="header__actions">
         <button class="btn btn-outline">Корзина</button>
-        <button class="btn btn-primary">Войти</button>
+        
+        <!-- Если не авторизован - показываем "Войти" -->
+        <router-link v-if="!authStore.isAuthenticated" to="/login" class="btn btn-primary">
+          Войти
+        </router-link>
+        
+        <!-- Если авторизован - показываем "Личный кабинет" и "Выйти" -->
+        <template v-else>
+          <router-link to="/profile" class="btn btn-outline">
+            Личный кабинет
+          </router-link>
+          <button @click="handleLogout" class="btn btn-primary">
+            Выйти
+          </button>
+        </template>
       </div>
     </div>
   </header>
@@ -61,5 +93,9 @@
 .header__actions {
   display: flex;
   gap: 10px;
+}
+
+.header__actions .btn {
+  display: inline-block;
 }
 </style>

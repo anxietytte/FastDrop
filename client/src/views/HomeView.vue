@@ -1,5 +1,8 @@
 <script setup>
-// Список товаров. Пока он здесь, а позже будет приходить с сервера.
+import { useCartStore } from '../stores/cart'
+
+const cartStore = useCartStore()
+
 const products = [
   {
     id: 1,
@@ -44,6 +47,11 @@ const products = [
     image: 'https://i.pinimg.com/736x/91/c7/32/91c732154ff948e08e4cc8e027f6942c.jpg'
   }
 ]
+
+const handleAddToCart = (product) => {
+  cartStore.addToCart(product)
+  alert(`${product.name} добавлен в корзину!`)
+}
 </script>
 
 <template>
@@ -59,7 +67,9 @@ const products = [
             <p class="product-desc">{{ product.description }}</p>
             <div class="product-bottom">
               <span class="product-price">{{ product.price }} ₽</span>
-              <button class="btn btn-primary btn-add">В корзину</button>
+              <button @click="handleAddToCart(product)" class="btn btn-primary btn-add">
+                В корзину
+              </button>
             </div>
           </div>
         </div>

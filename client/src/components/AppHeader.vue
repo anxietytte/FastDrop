@@ -2,12 +2,15 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useCartStore } from '../stores/cart'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const cartStore = useCartStore()
 
 onMounted(() => {
   authStore.checkAuth()
+  cartStore.loadFromLocalStorage()
 })
 
 const handleLogout = () => {
@@ -24,18 +27,27 @@ const handleLogout = () => {
       </router-link>
 
       <div class="header__search">
-        <input type="text" placeholder="Найти блюдо..." class="search-input" />
+        <input
+          type="text"
+          id="search"
+          name="search"
+          placeholder="Найти блюдо..."
+          class="search-input"
+        />
       </div>
 
       <div class="header__actions">
-        <button class="btn btn-outline">Корзина</button>
-        
-        <!-- Если не авторизован - показываем "Войти" -->
+        <router-link to="/cart" class="btn btn-outline cart-btn">
+          Корзина
+          <span v-if="cartStore.totalCount > 0" class="cart-count">
+            {{ cartStore.totalCount }}
+          </span>
+        </router-link>
+
         <router-link v-if="!authStore.isAuthenticated" to="/login" class="btn btn-primary">
           Войти
         </router-link>
-        
-        <!-- Если авторизован - показываем "Личный кабинет" и "Выйти" -->
+
         <template v-else>
           <router-link to="/profile" class="btn btn-outline">
             Личный кабинет
@@ -93,9 +105,27 @@ const handleLogout = () => {
 .header__actions {
   display: flex;
   gap: 10px;
+  align-items: center;
 }
 
 .header__actions .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cart-btn {
+  position: relative;
+}
+
+.cart-count {
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  min-width: 20px;
+  text-align: center;
 }
 </style>

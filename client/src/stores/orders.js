@@ -1,126 +1,56 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 
 export const useOrdersStore = defineStore('orders', () => {
-  const orders = ref([])
-  const orderCounter = ref(1)
+  const orders = ref(JSON.parse(localStorage.getItem('orders')) || [])
+  const couriers = ['Иван Петров', 'Анна Сидорова', 'Дмитрий Козлов', 'Мария Иванова', 'Алексей Смирнов']
 
-  const couriers = [
-    'Иван Петров',
-    'Анна Сидорова',
-    'Дмитрий Козлов',
-    'Мария Иванова',
-    'Алексей Смирнов'
-  ]
+  const save = () => localStorage.setItem('orders', JSON.stringify(orders.value))
 
-  const getRandomCourier = () => {
-    const randomIndex = Math.floor(Math.random() * couriers.length)
-    return couriers[randomIndex]
+  const loadOrders = () => {
+    orders.value = JSON.parse(localStorage.getItem('orders')) || []
   }
 
-  const createOrder = (cartItems, totalPrice, address, comment) => {
-    const orderNumber = orderCounter.value
-
+  const createOrder = (items, address, comment) => {
+    const id = orders.value.length ? Math.max(...orders.value.map(o => o.id)) + 1 : 1
     const order = {
-      id: orderNumber,
-      number: `FD-${String(orderNumber).padStart(4, '0')}`,
-      date: new Date().toLocaleString('ru-RU'),
-      items: [...cartItems],
-      totalPrice,
-      address,
-      comment,
+      id,
+      number: `FD-${String(id).padStart(4, '0')}`,
+      user_id: 1,
+      courier_id: null,
+      courier_name: null,
+      delivery_address: address,
+      comment: comment || '',
       status: 'new',
-      courier: null,
-      cancelReason: null
+      total: items.reduce((s, i) => s + i.price * i.quantity, 0),
+      cancel_reason: null,
+      created_at: new Date().toLocaleString('ru-RU'),
+      items: items.map(i => ({ id: i.id, title: i.name, image_url: i.image, price: i.price, quantity: i.quantity, line_total: i.price * i.quantity }))
     }
-
-    if (Math.random() < 0.7) {
-      order.courier = getRandomCourier()
-      order.status = 'processing'
-    }
-
     orders.value.push(order)
-    orderCounter.value++
-
-    saveToLocalStorage()
+    save()
     return order
   }
 
-  const assignCourier = (orderId, courierName) => {
-    const order = orders.value.find(o => o.id === orderId)
-    if (order) {
-      order.courier = courierName
-      order.status = 'processing'
-      saveToLocalStorage()
-    }
+  const cancelOrder = (id, reason) => {
+    const o = orders.value.find(x => x.id === id)
+    if (o) { o.status = 'cancelled'; o.cancel_reason = reason || 'Отменено'; save() }
   }
 
-  const markAsDelivered = (orderId) => {
-    const order = orders.value.find(o => o.id === orderId)
-    if (order) {
-      order.status = 'delivered'
-      saveToLocalStorage()
-    }
+  const assignCourier = (id, name) => {
+    const o = orders.value.find(x => x.id === id)
+    if (o) { o.courier_name = name; o.courier_id = couriers.indexOf(name) + 1; o.status = 'assigned'; save() }
   }
 
-  const cancelOrder = (orderId, reason) => {
-    const order = orders.value.find(o => o.id === orderId)
-    if (order && order.status !== 'delivered') {
-      order.status = 'cancelled'
-      order.cancelReason = reason
-      saveToLocalStorage()
-    }
+  const markAsDelivered = (id) => {
+    const o = orders.value.find(x => x.id === id)
+    if (o) { o.status = 'delivered'; save() }
   }
 
-  const changeStatus = (orderId, newStatus) => {
-    const order = orders.value.find(o => o.id === orderId)
-    if (order) {
-      order.status = newStatus
-      saveToLocalStorage()
-    }
+  const changeStatus = (id, status) => {
+    const o = orders.value.find(x => x.id === id)
+    if (o) { o.status = status; save() }
   }
 
-  const getNewOrders = () => orders.value.filter(o => o.status === 'new')
-  const getProcessingOrders = () => orders.value.filter(o => o.status === 'processing')
-  const getDeliveredOrders = () => orders.value.filter(o => o.status === 'delivered')
-  const getCancelledOrders = () => orders.value.filter(o => o.status === 'cancelled')
-
-  const getOrdersByCourier = (courierName) => {
-    return orders.value.filter(o => o.courier === courierName)
-  }
-
-  const getOrdersByStatus = (status) => {
-    if (!status) return orders.value
-    return orders.value.filter(o => o.status === status)
-  }
-
-  const saveToLocalStorage = () => {
-    localStorage.setItem('orders', JSON.stringify(orders.value))
-    localStorage.setItem('orderCounter', String(orderCounter.value))
-  }
-
-  const loadFromLocalStorage = () => {
-    const savedOrders = localStorage.getItem('orders')
-    const savedCounter = localStorage.getItem('orderCounter')
-    if (savedOrders) orders.value = JSON.parse(savedOrders)
-    if (savedCounter) orderCounter.value = Number(savedCounter)
-  }
-
-  return {
-    orders,
-    orderCounter,
-    couriers,
-    createOrder,
-    assignCourier,
-    markAsDelivered,
-    cancelOrder,
-    changeStatus,
-    getNewOrders,
-    getProcessingOrders,
-    getDeliveredOrders,
-    getCancelledOrders,
-    getOrdersByCourier,
-    getOrdersByStatus,
-    loadFromLocalStorage
-  }
+  return { orders, couriers, loadOrders, createOrder, cancelOrder, assignCourier, markAsDelivered, changeStatus }
 })

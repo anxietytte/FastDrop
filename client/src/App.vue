@@ -1,9 +1,16 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { onMounted } from 'vue'
 import AppHeader from './components/AppHeader.vue'
+import { useAuthStore } from './stores/auth'
+
+const authStore = useAuthStore()
+
+onMounted(() => {
+  authStore.initTestUsers()
+})
 </script>
 
 <template>
   <AppHeader />
-  <RouterView />
+  <router-view />
 </template>

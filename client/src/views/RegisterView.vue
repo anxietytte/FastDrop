@@ -5,249 +5,74 @@ import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const form = ref({ name: '', email: '', phone: '', password: '' })
+const fieldErrors = ref({})
+const successMessage = ref('')
 
-const name = ref('')
-const email = ref('')
-const phone = ref('')
-const password = ref('')
-const agreeTerms = ref(false)
-const error = ref('')
-
-const handleRegister = () => {
-  if (!name.value || !email.value || !phone.value || !password.value) {
-    error.value = 'Заполните все поля'
-    return
+const handleRegister = async () => {
+  fieldErrors.value = {}
+  successMessage.value = ''
+  const result = await authStore.register(form.value)
+  if (result.success) {
+    successMessage.value = 'Регистрация успешна! Переходим ко входу...'
+    setTimeout(() => router.push('/login'), 1500)
+  } else {
+    fieldErrors.value = result.errors
   }
-  
-  if (!email.value.includes('@')) {
-    error.value = 'Некорректный email'
-    return
-  }
-  
-  if (password.value.length < 6) {
-    error.value = 'Пароль должен содержать минимум 6 символов'
-    return
-  }
-  
-  if (!agreeTerms.value) {
-    error.value = 'Необходимо согласиться с условиями'
-    return
-  }
-  
-  authStore.login(email.value)
-  error.value = ''
-  router.push('/')
 }
+
+const getFieldError = (f) => fieldErrors.value[f]?.[0] || ''
 </script>
 
 <template>
   <div class="auth-page">
     <div class="auth-container">
       <h2 class="auth-title">Регистрация в FastDrop</h2>
-      <p class="auth-subtitle">Создайте аккаунт, чтобы заказывать еду</p>
-      
-      <div v-if="error" class="error-message">{{ error }}</div>
-      
-      <form @submit.prevent="handleRegister" class="auth-form">
+      <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
+      <form @submit.prevent="handleRegister">
         <div class="form-group">
-          <label for="name" class="form-label">Имя</label>
-          <div class="input-wrapper">
-            <input 
-              type="text" 
-              id="name" 
-              v-model="name" 
-              class="form-input" 
-              placeholder="Ваше имя"
-            />
-          </div>
+          <label class="form-label">Имя</label>
+          <input type="text" v-model="form.name" class="form-input" :class="{ 'input-error': getFieldError('name') }" />
+          <div v-if="getFieldError('name')" class="field-error">{{ getFieldError('name') }}</div>
         </div>
-        
         <div class="form-group">
-          <label for="email" class="form-label">Email</label>
-          <div class="input-wrapper">
-            <input 
-              type="email" 
-              id="email" 
-              v-model="email" 
-              class="form-input" 
-              placeholder="your@email.com"
-            />
-          </div>
+          <label class="form-label">Email</label>
+          <input type="email" v-model="form.email" class="form-input" :class="{ 'input-error': getFieldError('email') }" />
+          <div v-if="getFieldError('email')" class="field-error">{{ getFieldError('email') }}</div>
         </div>
-        
         <div class="form-group">
-          <label for="phone" class="form-label">Телефон</label>
-          <div class="input-wrapper">
-            <input 
-              type="tel" 
-              id="phone" 
-              v-model="phone" 
-              class="form-input" 
-              placeholder="+7 (999) 123-45-67"
-            />
-          </div>
+          <label class="form-label">Телефон</label>
+          <input type="tel" v-model="form.phone" class="form-input" placeholder="+7 900 000-00-00" :class="{ 'input-error': getFieldError('phone') }" />
+          <div v-if="getFieldError('phone')" class="field-error">{{ getFieldError('phone') }}</div>
         </div>
-        
         <div class="form-group">
-          <label for="password" class="form-label">Пароль</label>
-          <div class="input-wrapper">
-            <input 
-              type="password" 
-              id="password" 
-              v-model="password" 
-              class="form-input" 
-              placeholder="Минимум 6 символов"
-            />
-          </div>
+          <label class="form-label">Пароль</label>
+          <input type="password" v-model="form.password" class="form-input" :class="{ 'input-error': getFieldError('password') }" />
+          <div v-if="getFieldError('password')" class="field-error">{{ getFieldError('password') }}</div>
         </div>
-        
-        <div class="checkbox-group">
-          <label class="checkbox-label">
-            <input type="checkbox" v-model="agreeTerms" class="checkbox" />
-            <span>Я согласен с условиями использования</span>
-          </label>
-        </div>
-        
-        <button type="submit" class="btn btn-primary btn-full">Зарегистрироваться</button>
+        <button type="submit" class="btn btn-primary btn-full" :disabled="authStore.loading">
+          {{ authStore.loading ? 'Регистрация...' : 'Зарегистрироваться' }}
+        </button>
       </form>
-      
-      <p class="auth-link">
-        Уже есть аккаунт? 
-        <router-link to="/login" class="link">Войти</router-link>
-      </p>
+      <p class="auth-link">Уже есть аккаунт? <router-link to="/login" class="link">Войти</router-link></p>
     </div>
   </div>
 </template>
 
 <style scoped>
-.auth-page {
-  min-height: calc(100vh - 80px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #fff3e0 100%);
-}
-
-.auth-container {
-  background: var(--white);
-  padding: 40px;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 450px;
-}
-
-.auth-title {
-  text-align: center;
-  margin-bottom: 10px;
-  color: var(--text-main);
-  font-size: 28px;
-}
-
-.auth-subtitle {
-  text-align: center;
-  color: var(--text-muted);
-  margin-bottom: 30px;
-  font-size: 14px;
-}
-
-.error-message {
-  background: #fee;
-  color: #c00;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  text-align: center;
-  font-size: 14px;
-}
-
-.form-group {
-  margin-bottom: 20px;
-}
-
-.form-label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: var(--text-main);
-  font-size: 14px;
-}
-
-.input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.input-icon {
-  position: absolute;
-  left: 15px;
-  font-size: 18px;
-  pointer-events: none;
-}
-
-.form-input {
-  width: 100%;
-  padding: 12px 12px 12px 45px;
-  border: 2px solid var(--border);
-  border-radius: 10px;
-  font-size: 14px;
-  outline: none;
-  transition: 0.3s;
-}
-
-.form-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
-}
-
-.checkbox-group {
-  margin-bottom: 25px;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.checkbox {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-  accent-color: var(--primary);
-}
-
-.btn-full {
-  width: 100%;
-  padding: 14px;
-  font-size: 16px;
-  font-weight: 600;
-  transition: 0.3s;
-}
-
-.btn-full:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
-}
-
-.auth-link {
-  text-align: center;
-  margin-top: 25px;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.link {
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.link:hover {
-  text-decoration: underline;
-}
+.auth-page { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.auth-container { background: var(--white); padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 400px; }
+.auth-title { text-align: center; margin-bottom: 30px; }
+.error-message { background: #fee; color: #c00; padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+.success-message { background: #e8f5e9; color: #388e3c; padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; margin-bottom: 8px; font-weight: 600; }
+.form-input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
+.form-input:focus { border-color: var(--primary); }
+.form-input.input-error { border-color: #d32f2f; }
+.field-error { color: #d32f2f; font-size: 12px; margin-top: 4px; }
+.btn-full { width: 100%; padding: 12px; font-size: 16px; }
+.btn-full:disabled { opacity: 0.6; }
+.auth-link { text-align: center; margin-top: 20px; color: var(--text-muted); }
+.link { color: var(--primary); font-weight: 600; }
 </style>

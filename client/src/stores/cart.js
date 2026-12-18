@@ -2,82 +2,49 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
 export const useCartStore = defineStore('cart', () => {
-  const items = ref([])
+  const items = ref(JSON.parse(localStorage.getItem('cart')) || [])
 
-  const totalCount = computed(() => {
-    return items.value.reduce((sum, item) => sum + item.quantity, 0)
-  })
+  const save = () => localStorage.setItem('cart', JSON.stringify(items.value))
 
-  const totalPrice = computed(() => {
-    return items.value.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-  })
+  const totalCount = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
+  const totalPrice = computed(() => items.value.reduce((sum, item) => sum + item.price * item.quantity, 0))
 
   const addToCart = (product) => {
-    const existingItem = items.value.find(item => item.id === product.id)
-    
-    if (existingItem) {
-      existingItem.quantity++
+    const existing = items.value.find(item => item.id === product.id)
+    if (existing) {
+      existing.quantity++
     } else {
-      items.value.push({
-        ...product,
-        quantity: 1
-      })
+      items.value.push({ ...product, quantity: 1 })
     }
-    
-    saveToLocalStorage()
+    save()
   }
 
-  const incrementQuantity = (productId) => {
-    const item = items.value.find(item => item.id === productId)
+  const removeFromCart = (id) => {
+    items.value = items.value.filter(item => item.id !== id)
+    save()
+  }
+
+  const incrementQuantity = (id) => {
+    const item = items.value.find(item => item.id === id)
+    if (item) { item.quantity++; save() }
+  }
+
+  const decrementQuantity = (id) => {
+    const item = items.value.find(item => item.id === id)
     if (item) {
-      item.quantity++
-      saveToLocalStorage()
+      if (item.quantity > 1) { item.quantity--; save() }
+      else { removeFromCart(id) }
     }
-  }
-
-  const decrementQuantity = (productId) => {
-    const item = items.value.find(item => item.id === productId)
-    if (item) {
-      if (item.quantity > 1) {
-        item.quantity--
-      } else {
-        removeFromCart(productId)
-        return
-      }
-      saveToLocalStorage()
-    }
-  }
-
-  const removeFromCart = (productId) => {
-    items.value = items.value.filter(item => item.id !== productId)
-    saveToLocalStorage()
   }
 
   const clearCart = () => {
     items.value = []
-    saveToLocalStorage()
-  }
-
-  const saveToLocalStorage = () => {
-    localStorage.setItem('cart', JSON.stringify(items.value))
+    save()
   }
 
   const loadFromLocalStorage = () => {
-    const savedCart = localStorage.getItem('cart')
-    if (savedCart) {
-      items.value = JSON.parse(savedCart)
-    }
+    items.value = JSON.parse(localStorage.getItem('cart')) || []
   }
 
-  return {
-    items,
-    totalCount,
-    totalPrice,
-    addToCart,
-    incrementQuantity,
-    decrementQuantity,
-    removeFromCart,
-    clearCart,
-    loadFromLocalStorage
-  }
+  return { items, totalCount, totalPrice, addToCart, removeFromCart, incrementQuantity, decrementQuantity, clearCart, loadFromLocalStorage }
 })

@@ -48,14 +48,17 @@ const handleLogout = () => {
           Войти
         </router-link>
 
-        <template v-else>
-         <router-link to="/orders" class="btn btn-outline">
-           Мои заказы
-        </router-link>
-          <button @click="handleLogout" class="btn btn-primary">
-            Выйти
-          </button>
-        </template>
+       <template v-else>
+       <router-link to="/orders" class="btn btn-outline">
+        Мои заказы
+       </router-link>
+       <router-link to="/courier" class="btn btn-outline">
+        Кабинет курьера
+       </router-link>
+       <button @click="handleLogout" class="btn btn-primary">
+        Выйти
+       </button>
+</template>
       </div>
     </div>
   </header>

@@ -5,6 +5,19 @@ export const useOrdersStore = defineStore('orders', () => {
   const orders = ref([])
   const orderCounter = ref(1)
 
+  const couriers = [
+    'Иван Петров',
+    'Анна Сидорова',
+    'Дмитрий Козлов',
+    'Мария Иванова',
+    'Алексей Смирнов'
+  ]
+
+  const getRandomCourier = () => {
+    const randomIndex = Math.floor(Math.random() * couriers.length)
+    return couriers[randomIndex]
+  }
+
   const createOrder = (cartItems, totalPrice, address, comment) => {
     const orderNumber = orderCounter.value
 
@@ -16,7 +29,13 @@ export const useOrdersStore = defineStore('orders', () => {
       totalPrice,
       address,
       comment,
-      status: 'new'
+      status: 'new',
+      courier: null
+    }
+
+    if (Math.random() < 0.7) {
+      order.courier = getRandomCourier()
+      order.status = 'processing'
     }
 
     orders.value.push(order)
@@ -24,6 +43,31 @@ export const useOrdersStore = defineStore('orders', () => {
 
     saveToLocalStorage()
     return order
+  }
+
+  const assignCourier = (orderId, courierName) => {
+    const order = orders.value.find(o => o.id === orderId)
+    if (order) {
+      order.courier = courierName
+      order.status = 'processing'
+      saveToLocalStorage()
+    }
+  }
+
+  const markAsDelivered = (orderId) => {
+    const order = orders.value.find(o => o.id === orderId)
+    if (order) {
+      order.status = 'delivered'
+      saveToLocalStorage()
+    }
+  }
+
+  const getNewOrders = () => {
+    return orders.value.filter(o => o.status === 'new')
+  }
+
+  const getOrdersByCourier = (courierName) => {
+    return orders.value.filter(o => o.courier === courierName)
   }
 
   const saveToLocalStorage = () => {
@@ -38,5 +82,15 @@ export const useOrdersStore = defineStore('orders', () => {
     if (savedCounter) orderCounter.value = Number(savedCounter)
   }
 
-  return { orders, orderCounter, createOrder, loadFromLocalStorage }
+  return {
+    orders,
+    orderCounter,
+    couriers,
+    createOrder,
+    assignCourier,
+    markAsDelivered,
+    getNewOrders,
+    getOrdersByCourier,
+    loadFromLocalStorage
+  }
 })

@@ -61,6 +61,10 @@ const getStatusClass = (status) => {
             </div>
             <div class="order-total">Итого: {{ order.totalPrice }} ₽</div>
           </div>
+
+          <div v-if="order.courier" class="order-courier">
+            <strong>Курьер:</strong> {{ order.courier }}
+          </div>
         </div>
       </div>
     </div>
@@ -99,17 +103,8 @@ const getStatusClass = (status) => {
   flex-wrap: wrap;
 }
 
-.order-number {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.order-date {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin-left: auto;
-}
+.order-number { font-size: 18px; font-weight: 700; color: var(--primary); }
+.order-date { font-size: 14px; color: var(--text-muted); margin-left: auto; }
 
 .order-status {
   padding: 4px 12px;
@@ -134,21 +129,8 @@ const getStatusClass = (status) => {
 }
 
 .order-item:last-child { border-bottom: none; }
-
-.order-item-img {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.order-item-info {
-  flex-grow: 1;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
+.order-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+.order-item-info { flex-grow: 1; display: flex; gap: 10px; align-items: center; }
 .order-item-name { font-weight: 600; font-size: 15px; }
 .order-item-qty { color: var(--text-muted); font-size: 14px; }
 .order-item-price { font-weight: 700; font-size: 15px; min-width: 80px; text-align: right; }
@@ -163,15 +145,18 @@ const getStatusClass = (status) => {
   gap: 10px;
 }
 
-.order-address {
+.order-address { font-size: 14px; color: var(--text-muted); flex-grow: 1; }
+.order-total { font-size: 20px; font-weight: 700; color: var(--primary); }
+
+.order-courier {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
   font-size: 14px;
-  color: var(--text-muted);
-  flex-grow: 1;
+  color: var(--text-main);
 }
 
-.order-total {
-  font-size: 20px;
-  font-weight: 700;
+.order-courier strong {
   color: var(--primary);
 }
 

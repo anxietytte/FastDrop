@@ -3,12 +3,10 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
-import { useSearchStore } from '../stores/search'  // ← добавили
 
 const router = useRouter()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
-const searchStore = useSearchStore()  // ← добавили
 
 onMounted(() => {
   authStore.checkAuth()
@@ -29,14 +27,12 @@ const handleLogout = () => {
       </router-link>
 
       <div class="header__search">
-        <!-- v-model привязывает поле к хранилищу поиска -->
         <input
           type="text"
           id="search"
           name="search"
           placeholder="Найти блюдо..."
           class="search-input"
-          v-model="searchStore.query"
         />
       </div>
 
@@ -53,9 +49,9 @@ const handleLogout = () => {
         </router-link>
 
         <template v-else>
-          <router-link to="/profile" class="btn btn-outline">
-            Личный кабинет
-          </router-link>
+         <router-link to="/orders" class="btn btn-outline">
+           Мои заказы
+        </router-link>
           <button @click="handleLogout" class="btn btn-primary">
             Выйти
           </button>
@@ -69,7 +65,7 @@ const handleLogout = () => {
 .header {
   background-color: var(--white);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  padding: 15px 0;
+  padding: 20px 0;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -79,7 +75,10 @@ const handleLogout = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 30px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 60px;
 }
 
 .header__logo {
@@ -95,7 +94,7 @@ const handleLogout = () => {
 
 .search-input {
   width: 100%;
-  padding: 10px 15px;
+  padding: 12px 18px;
   border: 1px solid var(--border);
   border-radius: 20px;
   outline: none;
@@ -108,7 +107,7 @@ const handleLogout = () => {
 
 .header__actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
 }
 
@@ -116,6 +115,7 @@ const handleLogout = () => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding: 12px 20px;
 }
 
 .cart-btn {

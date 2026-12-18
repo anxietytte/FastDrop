@@ -52,6 +52,9 @@ const handleLogout = () => {
        <router-link to="/orders" class="btn btn-outline">
         Мои заказы
        </router-link>
+       <router-link to="/admin" class="btn btn-outline">
+        Админ
+       </router-link>
        <router-link to="/courier" class="btn btn-outline">
         Кабинет курьера
        </router-link>

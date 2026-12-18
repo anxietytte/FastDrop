@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 export const useOrdersStore = defineStore('orders', () => {
   const orders = ref([])
@@ -30,7 +30,8 @@ export const useOrdersStore = defineStore('orders', () => {
       address,
       comment,
       status: 'new',
-      courier: null
+      courier: null,
+      cancelReason: null
     }
 
     if (Math.random() < 0.7) {
@@ -62,12 +63,35 @@ export const useOrdersStore = defineStore('orders', () => {
     }
   }
 
-  const getNewOrders = () => {
-    return orders.value.filter(o => o.status === 'new')
+  const cancelOrder = (orderId, reason) => {
+    const order = orders.value.find(o => o.id === orderId)
+    if (order && order.status !== 'delivered') {
+      order.status = 'cancelled'
+      order.cancelReason = reason
+      saveToLocalStorage()
+    }
   }
+
+  const changeStatus = (orderId, newStatus) => {
+    const order = orders.value.find(o => o.id === orderId)
+    if (order) {
+      order.status = newStatus
+      saveToLocalStorage()
+    }
+  }
+
+  const getNewOrders = () => orders.value.filter(o => o.status === 'new')
+  const getProcessingOrders = () => orders.value.filter(o => o.status === 'processing')
+  const getDeliveredOrders = () => orders.value.filter(o => o.status === 'delivered')
+  const getCancelledOrders = () => orders.value.filter(o => o.status === 'cancelled')
 
   const getOrdersByCourier = (courierName) => {
     return orders.value.filter(o => o.courier === courierName)
+  }
+
+  const getOrdersByStatus = (status) => {
+    if (!status) return orders.value
+    return orders.value.filter(o => o.status === status)
   }
 
   const saveToLocalStorage = () => {
@@ -89,8 +113,14 @@ export const useOrdersStore = defineStore('orders', () => {
     createOrder,
     assignCourier,
     markAsDelivered,
+    cancelOrder,
+    changeStatus,
     getNewOrders,
+    getProcessingOrders,
+    getDeliveredOrders,
+    getCancelledOrders,
     getOrdersByCourier,
+    getOrdersByStatus,
     loadFromLocalStorage
   }
 })

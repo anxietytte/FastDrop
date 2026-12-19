@@ -1,13 +1,13 @@
 <script setup>
-import { onMounted } from 'vue'
-import AppHeader from './components/AppHeader.vue'
-import { useAuthStore } from './stores/auth'
+import { onMounted } from "vue";
+import AppHeader from "./components/AppHeader.vue";
+import { useAuthStore } from "./stores/auth";
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
 
 onMounted(() => {
-  authStore.initTestUsers()
-})
+  authStore.initTestUsers();
+});
 </script>
 
 <template>

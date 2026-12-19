@@ -1,49 +1,83 @@
 <script setup>
-import { useOrdersStore } from '../stores/orders'
-import { ref, computed, onMounted } from 'vue'
+import { useOrdersStore } from "../stores/orders";
+import { ref, computed, onMounted } from "vue";
 
-const ordersStore = useOrdersStore()
-const statusFilter = ref('')
-onMounted(() => ordersStore.loadOrders())
+const ordersStore = useOrdersStore();
+const statusFilter = ref("");
+onMounted(() => ordersStore.loadOrders());
 
 const statuses = [
-  { value: '', label: 'Все статусы' },
-  { value: 'new', label: 'Новые' },
-  { value: 'assigned', label: 'Назначены' },
-  { value: 'in_progress', label: 'В работе' },
-  { value: 'delivered', label: 'Доставлены' },
-  { value: 'cancelled', label: 'Отменены' }
-]
-const filteredOrders = computed(() => statusFilter.value ? ordersStore.orders.filter(o => o.status === statusFilter.value) : ordersStore.orders)
-const getStatusText = (s) => ({ new: 'Новый', assigned: 'Назначен', in_progress: 'В работе', delivered: 'Доставлен', cancelled: 'Отменён' }[s] || s)
-const getStatusClass = (s) => `status-${s}`
+  { value: "", label: "Все статусы" },
+  { value: "new", label: "Новые" },
+  { value: "assigned", label: "Назначены" },
+  { value: "in_progress", label: "В работе" },
+  { value: "delivered", label: "Доставлены" },
+  { value: "cancelled", label: "Отменены" },
+];
+const filteredOrders = computed(() =>
+  statusFilter.value
+    ? ordersStore.orders.filter((o) => o.status === statusFilter.value)
+    : ordersStore.orders
+);
+const getStatusText = (s) =>
+  ({
+    new: "Новый",
+    assigned: "Назначен",
+    in_progress: "В работе",
+    delivered: "Доставлен",
+    cancelled: "Отменён",
+  }[s] || s);
+const getStatusClass = (s) => `status-${s}`;
 </script>
 
 <template>
   <div class="admin-page">
     <div class="container">
-      <div class="page-header"><h2 class="page-title">Управление заказами</h2><router-link to="/admin" class="btn btn-outline">← Назад</router-link></div>
-      <div class="filter-bar"><select v-model="statusFilter" class="filter-select"><option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option></select></div>
+      <div class="page-header">
+        <h2 class="page-title">Управление заказами</h2>
+        <router-link to="/admin" class="btn btn-outline">← Назад</router-link>
+      </div>
+      <div class="filter-bar">
+        <select v-model="statusFilter" class="filter-select">
+          <option v-for="s in statuses" :key="s.value" :value="s.value">
+            {{ s.label }}
+          </option>
+        </select>
+      </div>
       <div v-if="filteredOrders.length === 0" class="empty-state">Заказов не найдено</div>
       <div v-else class="orders-list">
-        <router-link v-for="o in filteredOrders" :key="o.id" :to="`/admin/orders/${o.id}`" class="order-card">
+        <router-link
+          v-for="o in filteredOrders"
+          :key="o.id"
+          :to="`/admin/orders/${o.id}`"
+          class="order-card"
+        >
           <div class="order-header">
             <div class="order-number">Заказ {{ o.number }}</div>
             <div class="order-date">{{ o.created_at }}</div>
-            <div class="order-status" :class="getStatusClass(o.status)">{{ getStatusText(o.status) }}</div>
+            <div class="order-status" :class="getStatusClass(o.status)">
+              {{ getStatusText(o.status) }}
+            </div>
           </div>
           <div class="order-items">
             <div v-for="item in o.items" :key="item.id" class="order-item">
               <img :src="item.image_url" :alt="item.title" class="order-item-img" />
-              <div class="order-item-info"><span class="order-item-name">{{ item.title }}</span><span class="order-item-qty">× {{ item.quantity }}</span></div>
+              <div class="order-item-info">
+                <span class="order-item-name">{{ item.title }}</span
+                ><span class="order-item-qty">× {{ item.quantity }}</span>
+              </div>
               <div class="order-item-price">{{ item.line_total }} ₽</div>
             </div>
           </div>
           <div class="order-footer">
-            <div class="order-address"><strong>Адрес:</strong> {{ o.delivery_address }}</div>
+            <div class="order-address">
+              <strong>Адрес:</strong> {{ o.delivery_address }}
+            </div>
             <div class="order-total">Итого: {{ o.total }} ₽</div>
           </div>
-          <div v-if="o.courier_name" class="order-courier"><strong>Курьер:</strong> {{ o.courier_name }}</div>
+          <div v-if="o.courier_name" class="order-courier">
+            <strong>Курьер:</strong> {{ o.courier_name }}
+          </div>
         </router-link>
       </div>
     </div>
@@ -51,34 +85,168 @@ const getStatusClass = (s) => `status-${s}`
 </template>
 
 <style scoped>
-.admin-page { padding: 40px 0; min-height: calc(100vh - 80px); }
-.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
-.page-title { margin-bottom: 0; font-size: 28px; }
-.filter-bar { margin-bottom: 20px; }
-.filter-select { padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; cursor: pointer; }
-.empty-state { text-align: center; padding: 60px 20px; background: var(--white); border-radius: 16px; color: var(--text-muted); }
-.orders-list { display: flex; flex-direction: column; gap: 16px; }
-.order-card { background: var(--white); border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-decoration: none; color: inherit; transition: transform 0.2s; display: block; }
-.order-card:hover { transform: translateY(-2px); }
-.order-header { display: flex; align-items: center; gap: 15px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.order-number { font-size: 16px; font-weight: 700; color: var(--primary); }
-.order-date { font-size: 13px; color: var(--text-muted); margin-left: auto; }
-.order-status { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-.status-new { background: #e3f2fd; color: #1976d2; }
-.status-assigned, .status-in_progress { background: #fff3e0; color: #f57c00; }
-.status-delivered { background: #e8f5e9; color: #388e3c; }
-.status-cancelled { background: #ffebee; color: #d32f2f; }
-.order-items { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-.order-item { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
-.order-item:last-child { border-bottom: none; }
-.order-item-img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; }
-.order-item-info { flex-grow: 1; display: flex; gap: 8px; align-items: center; }
-.order-item-name { font-weight: 600; font-size: 14px; }
-.order-item-qty { color: var(--text-muted); font-size: 13px; }
-.order-item-price { font-weight: 700; font-size: 14px; min-width: 70px; text-align: right; }
-.order-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
-.order-address { font-size: 13px; color: var(--text-muted); flex-grow: 1; }
-.order-total { font-size: 18px; font-weight: 700; color: var(--primary); }
-.order-courier { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; }
-.order-courier strong { color: var(--primary); }
+.admin-page {
+  padding: 40px 0;
+  min-height: calc(100vh - 80px);
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.page-title {
+  margin-bottom: 0;
+  font-size: 28px;
+}
+.filter-bar {
+  margin-bottom: 20px;
+}
+.filter-select {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--white);
+  border-radius: 16px;
+  color: var(--text-muted);
+}
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.order-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s;
+  display: block;
+}
+.order-card:hover {
+  transform: translateY(-2px);
+}
+.order-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.order-number {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.order-date {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+.order-status {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-new {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+.status-assigned,
+.status-in_progress {
+  background: #fff3e0;
+  color: #f57c00;
+}
+.status-delivered {
+  background: #e8f5e9;
+  color: #388e3c;
+}
+.status-cancelled {
+  background: #ffebee;
+  color: #d32f2f;
+}
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.order-item:last-child {
+  border-bottom: none;
+}
+.order-item-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.order-item-info {
+  flex-grow: 1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.order-item-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+.order-item-qty {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.order-item-price {
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 70px;
+  text-align: right;
+}
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.order-address {
+  font-size: 13px;
+  color: var(--text-muted);
+  flex-grow: 1;
+}
+.order-total {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.order-courier {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 13px;
+}
+.order-courier strong {
+  color: var(--primary);
+}
 </style>
